@@ -1,4 +1,8 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Server.Hubs;
+using Server.Presence;
+using System.Text;
 
 namespace Server
 {
@@ -8,11 +12,62 @@ namespace Server
                 {
                         var builder = WebApplication.CreateBuilder(args);
 
+                        var jwt = builder.Configuration.GetSection("Jwt");
+                        var key = Encoding.UTF8.GetBytes(jwt["Key"]!);
+
                         builder.Services.AddControllers();
                         builder.Services.AddEndpointsApiExplorer();
                         builder.Services.AddSwaggerGen();
 
                         builder.Services.AddSignalR();
+
+                        builder.Services
+                                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                                .AddJwtBearer(opt =>
+                                {
+                                        opt.TokenValidationParameters = new TokenValidationParameters
+                                        {
+                                                ValidateIssuer = true,
+                                                ValidateAudience = true,
+                                                ValidateLifetime = true,
+                                                ValidateIssuerSigningKey = true,
+                                                ValidIssuer = jwt["Issuer"],
+                                                ValidAudience = jwt["Audience"],
+                                                IssuerSigningKey = new SymmetricSecurityKey(key)
+                                        };
+
+                                        opt.Events = new JwtBearerEvents
+                                        {
+                                                OnMessageReceived = context =>
+                                                {
+                                                        var accessToken = context.Request.Query["access_token"];
+                                                        var path = context.HttpContext.Request.Path;
+
+                                                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/support"))
+                                                        {
+                                                                context.Token = accessToken;
+                                                        }
+
+                                                        return Task.CompletedTask;
+                                                }
+                                        };
+                                });
+
+                        builder.Services.AddCors(opt =>
+                        {
+                                opt.AddDefaultPolicy(policy =>
+                                {
+                                        policy.WithOrigins("https://localhost:7183")
+                                              .AllowAnyHeader()
+                                              .AllowAnyMethod()
+                                              .AllowCredentials();
+
+                                });
+                        });
+
+                        builder.Services.AddAuthorization();
+
+                        builder.Services.AddSingleton<PresenceTracker>();
 
                         var app = builder.Build();
 
@@ -23,6 +78,10 @@ namespace Server
                         }
 
                         app.UseHttpsRedirection();
+
+                        app.UseCors();
+
+                        app.UseAuthentication();
                         app.UseAuthorization();
                         app.MapControllers();
 
