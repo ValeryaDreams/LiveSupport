@@ -11,4 +11,10 @@
 <input id="messageInput" placeholder="Сообщение" />
 <button onclick="sendToTicket()">Send to Ticket</button>
 
+<h3>Online</h3>
+<div><b>Agents:</b> <span id="onlineAgents"></span></div>
+<div><b>Customers:</b> <span id="onlineCustomers"></span></div>
+<div><b>Status:</b> <span id="connStatus">-</span></div>
 <ul id="messagesList"></ul>
+
+<button type="button" onclick="loadHistory()">Load history</button>

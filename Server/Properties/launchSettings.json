@@ -1,23 +1,24 @@
 ﻿{
-  "$schema": "https://json.schemastore.org/launchsettings.json",
-  "profiles": {
-    "http": {
-      "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": false,
-      "applicationUrl": "http://localhost:5246",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+    "$schema": "https://json.schemastore.org/launchsettings.json",
+    "profiles": {
+        "Server1": {
+            "commandName": "Project",
+            "applicationUrl": "https://localhost:7257;http://localhost:5294",
+            "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+        },
+        "Server2": {
+            "commandName": "Project",
+            "applicationUrl": "https://localhost:7258;http://localhost:5295",
+            "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+        }
     },
     "https": {
-      "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": false,
-      "applicationUrl": "https://localhost:7257;http://localhost:5246",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+        "commandName": "Project",
+        "dotnetRunMessages": true,
+        "launchBrowser": false,
+        "applicationUrl": "https://localhost:7257;http://localhost:5246",
+        "environmentVariables": {
+            "ASPNETCORE_ENVIRONMENT": "Development"
+        }
     }
-  }
 }

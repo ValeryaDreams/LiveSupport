@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Server.Data;
 using Server.Hubs;
 using Server.Presence;
+using Server.Services;
 using System.Text;
 
 namespace Server
@@ -15,11 +18,18 @@ namespace Server
                         var jwt = builder.Configuration.GetSection("Jwt");
                         var key = Encoding.UTF8.GetBytes(jwt["Key"]!);
 
+                        var redisConn = builder.Configuration["Redis:ConnectionString"];
+                        var prefix = builder.Configuration["Redis:ChannelPrefix"];
+
                         builder.Services.AddControllers();
                         builder.Services.AddEndpointsApiExplorer();
-                        builder.Services.AddSwaggerGen();
+                        builder.Services.AddSwaggerGen();                       
 
-                        builder.Services.AddSignalR();
+                        builder.Services.AddSignalR()
+                                        .AddStackExchangeRedis(redisConn, opt =>
+                                        {
+                                                opt.Configuration.ChannelPrefix = prefix;
+                                        });
 
                         builder.Services
                                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -67,7 +77,11 @@ namespace Server
 
                         builder.Services.AddAuthorization();
 
+                        builder.Services.AddDbContext<SupportDbContext>(opt =>
+                        opt.UseSqlite(builder.Configuration.GetConnectionString("SupportDb")));
+
                         builder.Services.AddSingleton<PresenceTracker>();
+                        builder.Services.AddScoped<NotificationService>();
 
                         var app = builder.Build();
 
@@ -88,6 +102,7 @@ namespace Server
                         // Регистрация маршрута на который будет подключаться клиент.
                         // по факту включает HUB как endpoint в ASP.NET pipeline.
                         app.MapHub<SupportHub>("/hubs/support");
+                        app.MapHub<NotificationHub>("/hubs/notifications");
 
                         app.Run();
                 }
